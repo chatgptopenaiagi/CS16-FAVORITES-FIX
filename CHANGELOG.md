@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.3.0 — CSFIX-002, 2026-12-10
+
+- Added standalone x64 and x86 Win32 GUI/CLI executables with statically linked storage and C++ runtime.
+- Added local-drive, Steam-library and explicit-folder discovery. Each game-local store is independently validated and selectable.
+- Added TXT and metadata-preserving VDF import, duplicate counts, digest-bound previews, pre-write verified backups and exact recovery.
+- Added native GUI integration, process-interruption and installer regression tests, an actual window capture, and a verified source-plus-binaries ZIP.
+- Retained the original v1.2.0 developer binaries and C ABI 1.
+
 ## 1.2.0 — CSFIX-001, 2026-12-10
 
 - Preserves optional `gamedir` and `accountid` values in retained favorites and every history entry. An unsupported field rejects the entire document, including a field encountered in a duplicate favorite.

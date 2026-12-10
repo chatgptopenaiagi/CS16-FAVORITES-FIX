@@ -1,5 +1,28 @@
 # Testing and evidence
 
+## CSFIX-002 installer verification
+
+Run `Build-Windows.ps1`, then run both commands from a checkout. The CTest run in each build invokes the C++ ABI caller and the actual GUI code linked into a native test host. The GUI test substitutes file-picker selections for repeatability.
+
+```powershell
+python tests/test_installer.py out/package/CSFIX-SETUP.exe --crash-probe out/build-x64/Release/installer_crash_probe.exe
+python tests/test_installer.py out/package/CSFIX-SETUP-x86.exe --crash-probe out/build-Win32/Release/installer_crash_probe.exe
+```
+
+| Local verification | Result |
+| --- | --- |
+| MSVC Release x86 and x64 | Each passed 2/2 CTests and 12/12 CLI/transaction tests |
+| GUI | Discovery, explicit selection, TXT preview, apply, backup, restore and manual-root selection passed on both architectures. Captured the x64 preview window |
+| Private regression fixtures | Original and rebuilt DLLs each passed 12/12 methods per architecture. PowerShell integration passed 7/7 |
+| Independent volumes | Discovery, apply and exact restoration passed on disposable Unicode folders on C: and D: on separate physical disks |
+| Failed writes | Denied directory creation, read-only target, held lock, active game and denied replacement were exercised |
+| Interrupted process | A test-only worker terminated after flushing and verifying the backup and staging file. The target survived, the lock released, retry succeeded and restore recovered the original |
+| Live game and Steam Cloud writes | Unperformed. Synthetic Steam tests cover external-library discovery and diagnostic handling of account-wide storage |
+
+Omitting the crash probe marks that case skipped. The packaged EXEs have no interruption command. The screenshot in [the GUI guide](GUI.md) comes from the same native window implementation used by the installer. To reproduce it, pass an existing scratch parent and a BMP output path to `installer_gui_test.exe`. It creates a new `Test library` below the scratch parent.
+
+## Storage and PowerShell regression commands
+
 Run from the checkout in PowerShell. Use Python interpreters whose process architectures match the DLLs. The launcher selectors below match the CSFIX-001 workstation. On another machine use the equivalent architecture-specific Python executables.
 
 ```powershell

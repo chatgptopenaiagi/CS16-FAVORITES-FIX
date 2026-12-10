@@ -118,7 +118,7 @@ struct Document {
     std::set<Address> seen;
 };
 
-Status read_vdf(View input, Document& doc) {
+Status read_vdf(View input, Document& doc, unsigned* favorite_records = nullptr) {
     if (input.substr(0, 3) == "\xef\xbb\xbf") input.remove_prefix(3);
     Reader reader(input);
     View key;
@@ -142,6 +142,7 @@ Status read_vdf(View input, Document& doc) {
                 doc.history.push_back(record);
             }
         }
+        if (favorites && favorite_records) *favorite_records = count;
     }
     return found_favorites && found_history && reader.finished() ? success : bad_vdf;
 }
@@ -221,3 +222,57 @@ CS_API int CS_CALL cs16_merge(const char* vdf, unsigned vdf_len,
         return limit;
     }
 }
+
+#ifdef CS16_INSTALLER
+#include "installer/merge.h"
+#include <stdexcept>
+
+namespace csfix {
+Merge merge(View target, View imported, Input format) {
+    if (target.size() > max_bytes || imported.size() > (format == Input::text ? max_list : max_bytes))
+        throw std::runtime_error("Input exceeds the supported size limit.");
+    Document doc;
+    Merge result;
+    if (read_vdf(target, doc, &result.current) != success)
+        throw std::runtime_error("Unsupported VDF structure, field, value or record count.");
+    auto unique = static_cast<unsigned>(doc.favorites.size());
+    result.existing_duplicates = result.current - unique;
+    unsigned offered = 0;
+    if (format == Input::vdf) {
+        Document donor;
+        if (read_vdf(imported, donor, &offered) != success)
+            throw std::runtime_error("Import VDF failed schema validation.");
+        result.donor_history = static_cast<unsigned>(donor.history.size());
+        for (const Record& record : donor.favorites) {
+            if (doc.seen.insert(record.endpoint).second) doc.favorites.push_back(record);
+        }
+    } else {
+        bool in_token = false;
+        for (char c : imported) {
+            bool data = separators.find(c) == View::npos;
+            if (data && !in_token) ++offered;
+            in_token = data;
+        }
+        if (add_servers(imported, doc) != success)
+            throw std::runtime_error("Invalid IPv4:port list or import limit exceeded.");
+    }
+    if (doc.favorites.size() > max_entries) throw std::runtime_error("Merged favorites exceed 4096 records.");
+    result.favorites = static_cast<unsigned>(doc.favorites.size());
+    result.history = static_cast<unsigned>(doc.history.size());
+    result.added = result.favorites - unique;
+    result.import_duplicates = offered - result.added;
+    result.bytes = "\"filters\"\r\n{\r\n";
+    if (!write_section(result.bytes, "favorites", doc.favorites) ||
+        !write_section(result.bytes, "history", doc.history))
+        throw std::runtime_error("Serialized VDF exceeds 4 MiB.");
+    result.bytes += "}\r\n";
+    unsigned size{}, favorites{}, history{};
+    std::string check(result.bytes.size(), '\0');
+    auto bytes = static_cast<unsigned>(check.size());
+    if (cs16_merge(result.bytes.data(), bytes, nullptr, 0, check.data(), bytes, &size, &favorites, &history) ||
+        size != bytes || favorites != result.favorites || history != result.history || check != result.bytes)
+        throw std::runtime_error("Round-trip verification failed.");
+    return result;
+}
+}
+#endif

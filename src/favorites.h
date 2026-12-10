@@ -6,7 +6,9 @@
 #define CS_EXTERN extern
 #endif
 #if defined(_WIN32)
-#ifdef CS16_BUILD
+#if defined(CS16_INSTALLER)
+#define CS_API CS_EXTERN
+#elif defined(CS16_BUILD)
 #define CS_API CS_EXTERN __declspec(dllexport)
 #else
 #define CS_API CS_EXTERN __declspec(dllimport)

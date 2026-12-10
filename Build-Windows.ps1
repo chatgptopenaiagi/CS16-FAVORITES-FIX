@@ -42,4 +42,8 @@ $lines = foreach ($name in Get-CS16PackageFiles) {
 }
 [IO.File]::WriteAllText((Join-Path $package 'SHA256SUMS'), ($lines -join [char]10) + [char]10)
 Test-CS16Package $package
+$installerHashes = foreach ($name in 'CSFIX-SETUP.exe','CSFIX-SETUP-x86.exe') {
+    '{0}  {1}' -f (Get-FileHash -LiteralPath (Join-Path $package $name)).Hash.ToLowerInvariant(), $name
+}
+[IO.File]::WriteAllText((Join-Path $package 'INSTALLER-SHA256SUMS'), ($installerHashes -join [char]10) + [char]10)
 Write-Output "Verified package at $package"

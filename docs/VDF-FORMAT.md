@@ -1,5 +1,7 @@
 # Accepted VDF format
 
+The v1.3 installer accepts this same complete schema for VDF imports. It appends unseen donor favorites with their recognized metadata, preserves destination history and reports how many donor history records it excluded. TXT imports create default metadata as described below.
+
 The input consists of one quoted `filters` root with exactly one `favorites` object and one `history` object in either order. ASCII keys are case insensitive. Record IDs are quoted unsigned decimal values. The writer regenerates them from zero independently in each section.
 
 | Record key | Input and output behavior |

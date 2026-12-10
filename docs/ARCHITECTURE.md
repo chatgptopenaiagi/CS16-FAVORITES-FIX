@@ -1,6 +1,8 @@
 # Architecture and native API
 
-The program has two boundaries. The native library transforms byte buffers in memory. PowerShell resolves an explicit installation, reads bounded files, verifies the package and manages replacement and recovery.
+The storage core transforms byte buffers in memory. The standalone installer and the PowerShell utility provide separate filesystem callers. The installer compiles the core into a static archive shared by its Unicode Win32 GUI and command-line entry point. The developer DLL retains ABI 1.
+
+`src/installer/discovery.cpp` reads installation metadata and validates candidate stores. `files.cpp` owns hashing, process checks and replacement. `gui.cpp` runs discovery and filesystem operations on a worker and posts results to the UI thread. The UI applies the exact preview bytes. The CLI recomputes a plan and optionally checks both expected digests. Both call the same transaction. The installer-only adapter in `favorites.cpp` uses the core reader, writer and numeric endpoint comparisons for both the target and a VDF donor. [Native transaction and recovery](INSTALLER.md)
 
 ## From input to output
 

@@ -1,10 +1,14 @@
 # CS16 Favorites Fix
 
-CSFIX merges IPv4 server addresses into the Counter-Strike 1.6 favorites file at `config\serverbrowser.vdf`. The C++17 core reads the current favorites and history, keeps the metadata of the first favorite for each endpoint, and emits the tabs and CRLF expected by the legacy browser. PowerShell handles file access, preview, backup and restoration from outside the game.
+CSFIX manages Counter-Strike 1.6 favorites from an external Windows application. Select a game folder and compatible store, preview a TXT or VDF import, and apply it with a verified backup. Repair removes duplicate favorites while retaining first-occurrence metadata and the destination history.
 
-**Core 1.2.0 · C ABI 1 · Windows x86 and x64.** This project covers VDF storage. The game continues to use its own browser and matchmaking libraries.
+**Installer 1.3.0 · Storage ABI 1 · Windows x64 and x86.** Extract the release ZIP and open `CSFIX-SETUP.exe`, or `CSFIX-SETUP-x86.exe` for a 32-bit process. Each EXE contains the storage core and its C++ runtime. The original verified developer DLLs and PowerShell utilities are also included. [Download v1.3.0](https://github.com/chatgptopenaiagi/CS16-FAVORITES-FIX/releases/tag/v1.3.0)
 
-## Preview a merge
+![Native installer preview with two synthetic game installations](docs/images/favorites-installer.png)
+
+**Discover** checks conventional local folders and Steam library metadata. **Browse folder** selects a custom installation. Each candidate is validated before use. Account-wide Steam stores and unsupported VDF structures are read-only. [GUI guide](docs/GUI.md) · [Storage discovery](docs/DIRECTORY-DISCOVERY.md) · [CLI reference](docs/CLI.md) · [Package verification](docs/DISTRIBUTION.md)
+
+## Existing PowerShell workflow
 
 Use PowerShell 7.4 or newer. Point `-GameRoot` at an isolated copy containing `config\serverbrowser.vdf`. Supply your own whitespace-separated list of `IPv4:port` values. Omitting `-ServerList` normalizes the current file and deduplicates favorites.
 
@@ -18,6 +22,8 @@ $preview | Format-List Favorites, History, Output, SHA256, SourceSHA256
 The preview is a separate file in the user's temporary directory. Apply accepts both hashes to bind the write to the input and result you reviewed. The returned backup path and digest are sufficient to restore the previous bytes. [Installation and restoration](docs/INSTALLATION.md)
 
 ## Engineering evidence
+
+CSFIX-002 built both native EXEs and passed the ABI and GUI tests on each architecture. Each EXE passed 12 installer tests, including cross-library discovery, interruption after verified staging, denied writes, idempotence and exact restoration. Disposable targets on two physical disks passed discovery, apply and restore. [Full test scope](docs/TESTING.md)
 
 | Check | CSFIX-001 result |
 | --- | --- |
@@ -34,7 +40,7 @@ The preview is a separate file in the user's temporary directory. Apply accepts 
 
 | Task | Reference |
 | --- | --- |
-| Install externally, preview, apply, restore | [Installation](docs/INSTALLATION.md) |
+| Install externally, preview, apply, restore | [Native installer](docs/INSTALLER.md) · [PowerShell](docs/INSTALLATION.md) |
 | Rebuild or verify a package | [Build](docs/BUILD.md) · [Runtime hashes](SHA256SUMS) · [Source hashes](SOURCE-SHA256SUMS) |
 | Call the core from another program | [Architecture and ABI](docs/ARCHITECTURE.md) · [Public header](src/favorites.h) |
 | Understand accepted bytes and limits | [VDF format](docs/VDF-FORMAT.md) |

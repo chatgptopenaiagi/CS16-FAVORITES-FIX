@@ -1,5 +1,11 @@
 # Compatibility
 
+## Standalone installer 1.3.0
+
+Windows x64 and WOW64 x86 executables ran on the test workstation. App 10 discovery was verified with synthetic Steam manifests and a second library. Standalone and portable game-shaped folders were exercised on local NTFS. The two example live installations were inspected read-only. A compatible alternate store can coexist with the primary store. Live game consumption, Steam Cloud, a native 32-bit OS, ARM64 and remote filesystems have no write-compatibility result. [Path-by-path support matrix](DIRECTORY-DISCOVERY.md)
+
+## Storage core and PowerShell utilities
+
 | Configuration or behavior | Evidence |
 | --- | --- |
 | Windows x64, MSVC x64 DLL | Passed C++ import-library caller and 64-bit Python ABI and fixture suites |

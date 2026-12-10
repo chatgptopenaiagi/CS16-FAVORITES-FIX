@@ -1,5 +1,7 @@
 # Troubleshooting
 
+In the native GUI, select a row to read its diagnostic. Missing stores require an existing compatible VDF. Multiple compatible stores require an explicit selection. Open the config directory to inspect the target and its backups. A failed replacement reports the verified backup location. Normal restore accepts a backup from the same native store. See [native recovery](INSTALLER.md) and [CLI exit codes](CLI.md).
+
 | Symptom | What to check |
 | --- | --- |
 | Missing `config/serverbrowser.vdf` | Pass the installation directory containing `config` to `-GameRoot`. For a test, copy the file to the same relative location under a disposable root. |

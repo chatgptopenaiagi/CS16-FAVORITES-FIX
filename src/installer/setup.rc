@@ -1,0 +1,25 @@
+#include <windows.h>
+1 ICON "csfix.ico"
+1 VERSIONINFO
+FILEVERSION 1,3,0,0
+PRODUCTVERSION 1,3,0,0
+FILEFLAGSMASK 0x3fL
+FILEOS VOS_NT_WINDOWS32
+FILETYPE VFT_APP
+BEGIN
+ BLOCK "StringFileInfo"
+ BEGIN
+  BLOCK "040904b0"
+  BEGIN
+   VALUE "ProductName", "CS16 Favorites Fix"
+   VALUE "FileDescription", "CSFIX Favorites Installer"
+   VALUE "FileVersion", "1.3.0"
+   VALUE "ProductVersion", "1.3.0"
+   VALUE "OriginalFilename", "CSFIX-SETUP.exe"
+  END
+ END
+ BLOCK "VarFileInfo"
+ BEGIN
+  VALUE "Translation", 0x409, 1200
+ END
+END

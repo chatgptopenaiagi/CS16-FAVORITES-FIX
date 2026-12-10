@@ -1,5 +1,7 @@
 # Install, preview, apply and restore
 
+For the standalone executable, see [Windows installer and recovery](INSTALLER.md). The instructions below cover the separately retained PowerShell utilities and their v1.2-format backups.
+
 Use Windows and PowerShell 7.4 or newer. The checkout already contains the two architecture-specific DLLs in `bin` and a runtime manifest. You can run the utilities from the checkout or install a verified copy in a new directory outside the game.
 
 ```powershell

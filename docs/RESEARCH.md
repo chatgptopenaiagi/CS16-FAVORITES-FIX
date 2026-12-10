@@ -1,5 +1,7 @@
 # Research history
 
+During CSFIX-002, read-only inspection found a compatible game-local `config/serverbrowser.vdf` in both example installations. One had a second compatible `config/rev_ServerBrowser.vdf` with different favorite and history counts. The two `platform/config/ServerBrowser.vdf` files failed the favorites schema. The installer therefore reports each candidate separately and validates its bytes before offering an operation. [Discovery evidence](DIRECTORY-DISCOVERY.md)
+
 ## Reported diagnosis
 
 The original investigation used Dependencies and Ghidra to inspect a legacy Counter-Strike server browser. The investigator reported that its tokenizer recognized TAB, CR and LF as separators outside quoted tokens and did not recognize an ordinary space in that role. A VDF that a more permissive reader accepted could therefore lose visible favorites in that browser. This finding applies to the investigated installation. CSFIX-001 inherited the finding and did not repeat disassembly.

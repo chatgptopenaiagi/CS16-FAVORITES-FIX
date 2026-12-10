@@ -2,6 +2,8 @@
 
 The current release covers external storage and recovery for the documented VDF schema. Future work depends on evidence from additional configurations.
 
+Version 1.3.0 delivered a standalone native GUI, CLI automation, multi-installation discovery and verified file recovery. Further Steam coverage requires owner-authorized evidence identifying the active store and the effects of cloud synchronization. Native shell-picker interaction and additional operating-system versions remain candidates for manual testing.
+
 | Candidate | Evidence required |
 | --- | --- |
 | Additional legacy browser variants | A version identifier, authorized byte-level observations and a synthetic fixture that reproduces the difference |

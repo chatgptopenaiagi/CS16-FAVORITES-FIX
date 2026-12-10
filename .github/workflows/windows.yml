@@ -22,7 +22,7 @@ jobs:
         run: |
           . ./CS16-Files.ps1
           Test-CS16Package $PWD.Path
-      - name: Build both DLLs and run native ABI tests
+      - name: Build both installers and DLLs and exercise the native GUI and ABI
         run: ./Build-Windows.ps1
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         with:
@@ -30,6 +30,10 @@ jobs:
           architecture: x64
       - name: Test rebuilt x64 DLL
         run: python tests/test_core.py out/package/bin/CS16FavoritesCore-x64.dll --bits 64
+      - name: Test x64 installer and interrupted writes
+        run: python tests/test_installer.py out/package/CSFIX-SETUP.exe --crash-probe out/build-x64/Release/installer_crash_probe.exe
+      - name: Test x86 installer and interrupted writes
+        run: python tests/test_installer.py out/package/CSFIX-SETUP-x86.exe --crash-probe out/build-Win32/Release/installer_crash_probe.exe
       - name: Verify engineering file digests
         run: python tools/source_manifest.py
       - name: Test checked-in x64 DLL

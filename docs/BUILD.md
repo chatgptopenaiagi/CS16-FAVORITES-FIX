@@ -1,5 +1,7 @@
 # Build and verify
 
+Version 1.3.0 also builds `out/package/CSFIX-SETUP.exe` and `out/package/CSFIX-SETUP-x86.exe`, with their own `INSTALLER-SHA256SUMS`. The Windows SDK resource compiler embeds an icon and version metadata. Both EXEs link the storage archive and MSVC runtime statically. CTest runs the native GUI integration test and ABI caller. Test-only GUI and crash-probe binaries remain in the build tree. Release packaging uses the retained v1.2.0 developer binaries in `project/bin`. [Distribution procedure](DISTRIBUTION.md)
+
 For a Windows Release build, use Visual Studio 2022 or 2026 with the x86/x64 C++ tools, a Windows SDK, CMake with the matching Visual Studio generator, and PowerShell 7.4+. The script discovers Visual Studio through `vswhere` and pins the CMake generator instance. It looks for the bundled CMake first, then an executable on `PATH`.
 
 ```powershell
@@ -16,6 +18,7 @@ The script configures `out/build-Win32` and `out/build-x64`, compiles each DLL a
 $first = Get-Content -LiteralPath .\out\first\package\SHA256SUMS
 $second = Get-Content -LiteralPath .\out\second\package\SHA256SUMS
 if (Compare-Object $first $second) { throw 'Package digests differ' }
+if (Compare-Object (Get-Content .\out\first\package\INSTALLER-SHA256SUMS) (Get-Content .\out\second\package\INSTALLER-SHA256SUMS)) { throw 'Installer digests differ' }
 ```
 
 The CSFIX-001 clean-build comparison used the same sources, SDK, compiler and Release configuration in two output trees. MSVC compilation and linking use `/Brepro`. Different compiler or SDK versions can produce other hashes. The committed binaries' digests are recorded in [the runtime manifest](../SHA256SUMS).
