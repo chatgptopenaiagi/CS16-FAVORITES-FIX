@@ -1,0 +1,15 @@
+.local/
+out/
+build*/
+__pycache__/
+*.bak
+*.tmp
+Preview-*.vdf
+Thumbs.db
+*.log
+*.vdf
+servers.txt
+.env
+.env.*
+*.pdb
+*.exp

@@ -1,0 +1,46 @@
+name: Windows build and regression
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-2022
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Verify the checked-in package
+        run: |
+          . ./CS16-Files.ps1
+          Test-CS16Package $PWD.Path
+      - name: Build both DLLs and run native ABI tests
+        run: ./Build-Windows.ps1
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.12'
+          architecture: x64
+      - name: Test rebuilt x64 DLL
+        run: python tests/test_core.py out/package/bin/CS16FavoritesCore-x64.dll --bits 64
+      - name: Verify engineering file digests
+        run: python tools/source_manifest.py
+      - name: Test checked-in x64 DLL
+        run: python tests/test_core.py bin/CS16FavoritesCore-x64.dll --bits 64
+      - name: Exercise install, preview, apply and restore
+        run: python tests/test_deployment.py out/package
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.12'
+          architecture: x86
+      - name: Test rebuilt x86 DLL in a 32-bit process
+        run: python tests/test_core.py out/package/bin/CS16FavoritesCore-x86.dll --bits 32
+      - name: Test checked-in x86 DLL in a 32-bit process
+        run: python tests/test_core.py bin/CS16FavoritesCore-x86.dll --bits 32
